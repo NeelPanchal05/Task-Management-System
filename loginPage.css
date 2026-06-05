@@ -108,3 +108,104 @@ body {
     transform: translateY(0);
   }
 }
+
+/* ===== DARK MODE STYLES ===== */
+html[data-theme="light"] body {
+  color: #333;
+}
+
+html[data-theme="light"] .background-container {
+  filter: brightness(1) blur(3px);
+}
+
+html[data-theme="light"] .glass-card {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="light"] h2 {
+  color: #333 !important;
+}
+
+html[data-theme="light"] .text-light-50 {
+  color: rgba(50, 50, 50, 0.7) !important;
+}
+
+html[data-theme="light"] .glass-input {
+  background: rgba(255, 255, 255, 0.7) !important;
+  border: 1px solid rgba(0, 0, 0, 0.15) !important;
+  color: #333 !important;
+}
+
+html[data-theme="light"] .glass-input:focus {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-color: #00f0ff !important;
+  box-shadow: 0 0 0 0.25rem rgba(0, 240, 255, 0.25) !important;
+}
+
+html[data-theme="light"] .glass-input::placeholder {
+  color: rgba(50, 50, 50, 0.5) !important;
+}
+
+html[data-theme="light"] .form-floating label {
+  color: rgba(50, 50, 50, 0.7);
+}
+
+html[data-theme="light"] .form-floating > .form-control:focus ~ label,
+html[data-theme="light"]
+  .form-floating
+  > .form-control:not(:placeholder-shown)
+  ~ label {
+  color: rgba(50, 50, 50, 0.9);
+}
+
+html[data-theme="light"] .btn-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.3)
+  );
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  color: #333;
+}
+
+html[data-theme="light"] .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(0, 0, 0, 0.2);
+  color: #333;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+}
+
+html[data-theme="light"] a {
+  color: #00f0ff;
+}
+
+html[data-theme="light"] a:hover {
+  color: #7000ff;
+}
+
+#themeToggle {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+#themeToggle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 240, 255, 0.4);
+}
+
+html[data-theme="light"] #themeToggle {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.3)
+  ) !important;
+  border-color: rgba(0, 0, 0, 0.15) !important;
+}
+
+html[data-theme="light"] #themeToggle:hover {
+  background: rgba(255, 255, 255, 0.8) !important;
+}

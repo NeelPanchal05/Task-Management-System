@@ -9,10 +9,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="loginPage.css" />
   <link rel="stylesheet" href="GlareHover.css" />
+  <script src="darkMode.js"></script>
 </head>
 
 <body>
   <div class="background-container"></div>
+  <button id="themeToggle" class="btn btn-glass btn-sm rounded-pill position-fixed"
+    style="top: 20px; right: 20px; padding: 0.5rem 0.75rem; z-index: 1000;" onclick="darkModeToggle()"
+    title="Toggle dark mode">
+    <i id="themeToggleIcon" class="bi bi-moon-fill text-warning"></i>
+  </button>
   <div class="login-wrapper container d-flex justify-content-center align-items-center min-vh-100">
     <div class="glass-card p-5 rounded-4 shadow-lg w-100" style="max-width: 450px">
       <div class="text-center mb-4">
