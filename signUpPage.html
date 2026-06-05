@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="signUpPage.css">
+    <link rel="stylesheet" href="GlareHover.css">
+</head>
+
+<body>
+    <div class="background-container"></div>
+    <div class="login-wrapper container d-flex justify-content-center align-items-center min-vh-100 py-5">
+        <div class="glass-card p-5 rounded-4 shadow-lg w-100" style="max-width: 500px;">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold text-white mb-2" id="createAccountText">Create an Account</h2>
+                <p class="text-light-50">Join us and start managing your tasks</p>
+            </div>
+
+            <div id="alertContainer"></div>
+
+            <form id="signupForm">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control glass-input" id="fullName" placeholder="John Doe" required>
+                    <label for="fullName">Full Name</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <input type="email" class="form-control glass-input" id="email" placeholder="name@example.com"
+                        required>
+                    <label for="email">Email address</label>
+                </div>
+                <div class="form-floating mb-3">
+                    <select class="form-select glass-input" id="gender" aria-label="Gender selection" required>
+                        <option value="" selected disabled>Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <label for="gender">Gender</label>
+                </div>
+                <div class="form-floating mb-4">
+                    <input type="password" class="form-control glass-input" id="password" placeholder="Password"
+                        required minlength="8">
+                    <label for="password">Password (min 8 chars)</label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 btn-glass" id="signupBtn"
+                    style="border-radius: 0.3rem;">
+                    <span class="btn-text">Sign Up</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"
+                        id="signupSpinner"></span>
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="text-light-50 mb-0">Already have an account? <a href="loginPage.html"
+                        class="text-white fw-bold">Log in</a></p>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="blurText.js"></script>
+    <script src="GlareHover.js"></script>
+    <script>
+        // Initialize blur text animation
+        initBlurText('#createAccountText', {
+            direction: 'top',
+            delay: 150
+        });
+
+        // Initialize glare hover on button
+        initGlareHover('#signupBtn', {
+            glareColor: '#ffffff',
+            glareOpacity: 0.3,
+            glareAngle: -45,
+            glareSize: 200,
+            transitionDuration: 650
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const gender = document.getElementById('gender').value;
+            const password = document.getElementById('password').value;
+
+            const signupBtn = document.getElementById('signupBtn');
+            const signupSpinner = document.getElementById('signupSpinner');
+            const btnText = signupBtn.querySelector('.btn-text');
+            const alertContainer = document.getElementById('alertContainer');
+
+            // Loading state
+            signupBtn.disabled = true;
+            signupSpinner.classList.remove('d-none');
+            btnText.textContent = 'Creating account...';
+            alertContainer.innerHTML = '';
+
+            try {
+                const response = await fetch('https://intern-crud-task-api.onrender.com/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fullName, email, gender, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('Account created successfully! Redirecting to login...', 'success');
+                    setTimeout(() => {
+                        window.location.href = 'loginPage.html';
+                    }, 2000);
+                } else {
+                    showAlert(data.error || 'Signup failed. Please try again.', 'danger');
+                    signupBtn.disabled = false;
+                    signupSpinner.classList.add('d-none');
+                    btnText.textContent = 'Sign Up';
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again later.', 'danger');
+                signupBtn.disabled = false;
+                signupSpinner.classList.add('d-none');
+                btnText.textContent = 'Sign Up';
+            }
+        });
+
+        function showAlert(message, type) {
+            document.getElementById('alertContainer').innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Task Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="GlareHover.css">
+</head>
+
+<body>
+    <div class="background-container"></div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark glass-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-check2-square me-2 text-primary"></i>Task Manager</a>
+            
+            <!-- Search Bar in Navbar -->
+            <div class="d-none d-lg-flex ms-auto me-4 position-relative">
+                <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                <input type="text" id="searchInput" class="form-control search-glass ps-5" placeholder="Search tasks...">
+            </div>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end flex-grow-0" id="navbarNav">
+                <div class="d-lg-none mt-3 mb-3 position-relative">
+                    <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+                    <input type="text" id="searchInputMobile" class="form-control search-glass ps-5" placeholder="Search tasks...">
+                </div>
+                <div class="d-flex align-items-center mt-3 mt-lg-0">
+                    <div class="profile-info me-4 text-light d-flex align-items-center">
+                        <img id="profileAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
+                            alt="Avatar" class="rounded-circle me-2 border border-2 border-info" width="35" height="35">
+                        <span id="profileName" class="fw-medium">Loading...</span>
+                    </div>
+                    <button id="logoutBtn" class="btn btn-glass btn-sm rounded-pill px-3 fw-medium text-white">
+                        <i class="bi bi-box-arrow-right me-1"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4 px-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+            <h2 class="h3 fw-bold text-white mb-3 mb-md-0" id="dashboardTitle">My Tasks</h2>
+            <button class="btn btn-primary rounded-pill px-4 shadow-sm" data-bs-toggle="modal"
+                data-bs-target="#createTaskModal" id="newTaskBtn">
+                <i class="bi bi-plus-lg me-1"></i> New Task
+            </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="text-light fw-medium small">Completion Progress</span>
+                <span id="progressText" class="text-white fw-bold small">0%</span>
+            </div>
+            <div class="progress progress-glass">
+                <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="alertContainer"></div>
+
+        <!-- Kanban Board -->
+        <div class="row g-4 kanban-board">
+
+            <!-- Pending Column -->
+            <div class="col-12 col-md-6">
+                <div class="kanban-column glass-panel rounded-4 p-3 h-100"
+                     id="col-pending-dropzone" ondrop="drop(event, 'pending')" ondragover="allowDrop(event)">
+                    <h5 class="fw-bold mb-3 text-white d-flex justify-content-between align-items-center">
+                        Pending <span class="badge bg-primary rounded-pill shadow-sm text-dark" id="count-pending">0</span>
+                    </h5>
+                    <div id="column-pending" class="task-container d-flex flex-column gap-3 min-vh-25">
+                        <!-- Tasks go here -->
+                        <div class="text-center text-light-50 py-4 d-none" id="empty-pending">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 text-info opacity-50"></i>
+                            No tasks here
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Completed Column -->
+            <div class="col-12 col-md-6">
+                <div class="kanban-column glass-panel rounded-4 p-3 h-100"
+                     id="col-completed-dropzone" ondrop="drop(event, 'completed')" ondragover="allowDrop(event)">
+                    <h5 class="fw-bold mb-3 text-white d-flex justify-content-between align-items-center">
+                        Completed <span class="badge bg-success rounded-pill shadow-sm" id="count-completed" style="background-color: #39ff14 !important; color: #000;">0</span>
+                    </h5>
+                    <div id="column-completed" class="task-container d-flex flex-column gap-3 min-vh-25">
+                        <!-- Tasks go here -->
+                        <div class="text-center text-light-50 py-4 d-none" id="empty-completed">
+                            <i class="bi bi-check-circle fs-1 d-block mb-2 text-success opacity-50" style="color: #39ff14 !important;"></i>
+                            No tasks here
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Create Task Modal -->
+    <div class="modal fade" id="createTaskModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-modal border-0">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Create New Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createTaskForm">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Title</label>
+                            <input type="text" class="form-control" id="taskTitle" required
+                                placeholder="What needs to be done?">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Description</label>
+                            <textarea class="form-control" id="taskDescription" rows="3"
+                                placeholder="Add details..."></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Priority</label>
+                            <select class="form-select" id="taskPriority" required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-medium shadow"
+                            id="createTaskBtn">
+                            <span class="btn-text">Create Task</span>
+                            <span class="spinner-border spinner-border-sm d-none" id="createTaskSpinner"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Task Modal -->
+    <div class="modal fade" id="updateTaskModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content glass-modal border-0">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Edit Task</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateTaskForm">
+                        <input type="hidden" id="editTaskId">
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Title (Immutable)</label>
+                            <input type="text" class="form-control" style="background: rgba(0,0,0,0.5); color: #aaa;" id="editTaskTitle" disabled>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-medium">Description</label>
+                            <textarea class="form-control" id="editTaskDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Priority</label>
+                            <select class="form-select" id="editTaskPriority" required>
+                                <option value="low">Low</option>
+                                <option value="medium">Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-medium">Status</label>
+                            <select class="form-select" id="editTaskStatus" required>
+                                <option value="pending">Pending</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-medium shadow"
+                            id="updateTaskBtn">
+                            <span class="btn-text">Save Changes</span>
+                            <span class="spinner-border spinner-border-sm d-none" id="updateTaskSpinner"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="blurText.js"></script>
+    <script src="GlareHover.js"></script>
+    <script>
+        const API_BASE = 'https://intern-crud-task-api.onrender.com/api';
+
+        // Auth Check
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.href = 'loginPage.html';
+        }
+
+        // Initialize state
+        let tasks = [];
+        let searchQuery = '';
+        let createTaskModalInstance;
+        let updateTaskModalInstance;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createTaskModalInstance = new bootstrap.Modal(document.getElementById('createTaskModal'));
+            updateTaskModalInstance = new bootstrap.Modal(document.getElementById('updateTaskModal'));
+
+            fetchProfile();
+            fetchTasks();
+
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            document.getElementById('createTaskForm').addEventListener('submit', handleCreateTask);
+            document.getElementById('updateTaskForm').addEventListener('submit', handleUpdateTask);
+            
+            const searchInput = document.getElementById('searchInput');
+            const searchInputMobile = document.getElementById('searchInputMobile');
+            
+            const handleSearch = (e) => {
+                searchQuery = e.target.value.toLowerCase();
+                renderTasks();
+            };
+            
+            if (searchInput) searchInput.addEventListener('input', handleSearch);
+            if (searchInputMobile) searchInputMobile.addEventListener('input', handleSearch);
+
+            // Initialize animations
+            setTimeout(() => {
+                if (typeof initBlurText === 'function') {
+                    initBlurText('#dashboardTitle', { direction: 'top', delay: 150 });
+                }
+                if (typeof initGlareHover === 'function') {
+                    initGlareHover('#newTaskBtn', {
+                        glareColor: '#ffffff',
+                        glareOpacity: 0.3,
+                        glareAngle: -45,
+                        glareSize: 150,
+                        transitionDuration: 650
+                    });
+                }
+            }, 100);
+        });
+
+        // API Helpers
+        async function fetchWithAuth(url, options = {}) {
+            const headers = {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                ...options.headers
+            };
+
+            const response = await fetch(url, { ...options, headers });
+
+            if (response.status === 401) {
+                localStorage.removeItem('accessToken');
+                window.location.href = 'loginPage.html';
+                throw new Error('Unauthorized');
+            }
+
+            return response;
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alertContainer');
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show shadow-sm glass-card border-0" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            setTimeout(() => {
+                alertContainer.innerHTML = '';
+            }, 3000);
+        }
+
+        // Fetch Profile
+        async function fetchProfile() {
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/profile`);
+                if (res.ok) {
+                    const profile = await res.json();
+                    document.getElementById('profileName').textContent = profile.fullName;
+                    if (profile.profileUrl) {
+                        document.getElementById('profileAvatar').src = profile.profileUrl;
+                    } else {
+                        document.getElementById('profileAvatar').src = `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.fullName)}&background=random`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching profile', error);
+            }
+        }
+
+        // Fetch Tasks
+        async function fetchTasks() {
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/tasks`);
+                if (res.ok) {
+                    tasks = await res.json();
+                    renderTasks();
+                }
+            } catch (error) {
+                console.error('Error fetching tasks', error);
+            }
+        }
+        
+        function updateProgress(total, completed) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            if (total === 0) {
+                progressBar.style.width = '0%';
+                progressText.textContent = '0%';
+                return;
+            }
+            const percentage = Math.round((completed / total) * 100);
+            progressBar.style.width = `${percentage}%`;
+            progressText.textContent = `${percentage}%`;
+        }
+
+        // Render Tasks
+        function renderTasks() {
+            const columns = {
+                'pending': document.getElementById('column-pending'),
+                'completed': document.getElementById('column-completed')
+            };
+
+            // Clear columns
+            Object.values(columns).forEach(col => {
+                col.innerHTML = '';
+            });
+
+            let counts = { 'pending': 0, 'completed': 0 };
+            let totalActive = 0;
+            let totalCompleted = 0;
+
+            tasks.forEach(task => {
+                if (task.status === 'deleted' || task.description === '__DELETED__') return; // Ignore deleted tasks
+                
+                // Search filter
+                if (searchQuery && !task.title.toLowerCase().includes(searchQuery) && 
+                    !(task.description && task.description.toLowerCase().includes(searchQuery))) {
+                    return;
+                }
+
+                let status = task.status || 'pending'; // fallback if undefined
+                if (status !== 'pending' && status !== 'completed') status = 'pending';
+                counts[status]++;
+                
+                totalActive++;
+                if (status === 'completed') totalCompleted++;
+
+                const taskId = task._id || task.id;
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card glass-card p-3 rounded-4 mb-2';
+                taskCard.draggable = true;
+                taskCard.id = `task-${taskId}`;
+                taskCard.ondragstart = (e) => drag(e, taskId);
+                taskCard.ondragend = (e) => dragEnd(e);
+
+                const priorityColors = {
+                    'epic': 'bg-danger',
+                    'high': 'bg-orange',
+                    'medium': 'bg-primary',
+                    'low': 'bg-info'
+                };
+                const pColor = priorityColors[task.priority] || 'bg-secondary';
+
+                taskCard.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge ${pColor} rounded-pill text-capitalize shadow-sm">${task.priority}</span>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none dropdown-toggle-no-caret" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-three-dots-vertical"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 glass-card">
+                                <li><button class="dropdown-item" onclick="openUpdateModal('${taskId}')"><i class="bi bi-pencil me-2 text-primary"></i>Edit Task</button></li>
+                                ${status !== 'pending' ? `<li><button class="dropdown-item" onclick="updateTaskStatus('${taskId}', 'pending')"><i class="bi bi-arrow-left me-2 text-warning"></i>Move to Pending</button></li>` : ''}
+                                ${status !== 'completed' ? `<li><button class="dropdown-item" onclick="updateTaskStatus('${taskId}', 'completed')"><i class="bi bi-check-lg me-2 text-success"></i>Mark Completed</button></li>` : ''}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><button class="dropdown-item text-danger" onclick="deleteTask('${taskId}')"><i class="bi bi-trash me-2"></i>Delete Task</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <h6 class="fw-bold mb-1 task-title text-truncate text-white" title="${task.title}">${task.title}</h6>
+                    ${task.description ? `<p class="text-light small mb-0 task-desc line-clamp-2" style="opacity: 0.8">${task.description}</p>` : ''}
+                `;
+
+                columns[status].appendChild(taskCard);
+            });
+
+            // Update Counts
+            document.getElementById('count-pending').textContent = counts['pending'];
+            document.getElementById('count-completed').textContent = counts['completed'];
+            
+            updateProgress(totalActive, totalCompleted);
+
+            // Handle empty states
+            Object.keys(columns).forEach(status => {
+                const emptyState = document.getElementById(`empty-${status}`);
+                if (counts[status] === 0) {
+                    emptyState.classList.remove('d-none');
+                    columns[status].appendChild(emptyState);
+                } else {
+                    emptyState.classList.add('d-none');
+                }
+            });
+        }
+        
+        // Drag and Drop handlers
+        function drag(ev, taskId) {
+            ev.dataTransfer.setData("taskId", taskId);
+            ev.target.classList.add('dragging');
+        }
+        
+        function dragEnd(ev) {
+            ev.target.classList.remove('dragging');
+            document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over'));
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+            const dropzone = ev.target.closest('.kanban-column');
+            if(dropzone) {
+                dropzone.classList.add('drag-over');
+            }
+        }
+
+        async function drop(ev, newStatus) {
+            ev.preventDefault();
+            document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over'));
+            
+            const taskId = ev.dataTransfer.getData("taskId");
+            if(taskId) {
+                await updateTaskStatus(taskId, newStatus);
+            }
+        }
+
+        // Create Task
+        async function handleCreateTask(e) {
+            e.preventDefault();
+            const btn = document.getElementById('createTaskBtn');
+            const spinner = document.getElementById('createTaskSpinner');
+
+            const payload = {
+                title: document.getElementById('taskTitle').value,
+                description: document.getElementById('taskDescription').value,
+                priority: document.getElementById('taskPriority').value
+            };
+
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/tasks`, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    const newTask = await res.json();
+                    tasks.push(newTask);
+                    renderTasks();
+                    createTaskModalInstance.hide();
+                    document.getElementById('createTaskForm').reset();
+                    showAlert('Task created successfully!');
+                } else {
+                    const err = await res.json();
+                    showAlert(err.error || 'Failed to create task', 'danger');
+                }
+            } catch (error) {
+                showAlert('Network error', 'danger');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        }
+
+        // Open Update Modal
+        function openUpdateModal(taskId) {
+            const task = tasks.find(t => (t._id || t.id) === taskId);
+            if (!task) return;
+
+            document.getElementById('editTaskId').value = taskId;
+            document.getElementById('editTaskTitle').value = task.title;
+            document.getElementById('editTaskDescription').value = task.description || '';
+            document.getElementById('editTaskPriority').value = task.priority;
+            document.getElementById('editTaskStatus').value = task.status || 'pending';
+
+            updateTaskModalInstance.show();
+        }
+
+        // Update Task Details (and conditionally status if changed from dropdown)
+        async function handleUpdateTask(e) {
+            e.preventDefault();
+            const taskId = document.getElementById('editTaskId').value;
+            const originalTask = tasks.find(t => (t._id || t.id) === taskId);
+
+            const newDesc = document.getElementById('editTaskDescription').value;
+            const newPriority = document.getElementById('editTaskPriority').value;
+            const newStatus = document.getElementById('editTaskStatus').value;
+
+            const btn = document.getElementById('updateTaskBtn');
+            const spinner = document.getElementById('updateTaskSpinner');
+            btn.disabled = true;
+            spinner.classList.remove('d-none');
+
+            try {
+                // Update details if changed
+                if (newDesc !== originalTask.description || newPriority !== originalTask.priority) {
+                    const res = await fetchWithAuth(`${API_BASE}/tasks/${taskId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ description: newDesc, priority: newPriority })
+                    });
+                    if (!res.ok) throw new Error('Failed to update details');
+                    const updatedTask = await res.json();
+                    // Merge updates
+                    Object.assign(originalTask, updatedTask);
+                }
+
+                // Update status if changed
+                if (newStatus !== (originalTask.status || 'pending')) {
+                    const resStatus = await fetchWithAuth(`${API_BASE}/tasks/${taskId}/status`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    if (!resStatus.ok) throw new Error('Failed to update status');
+                    const updatedTaskStatus = await resStatus.json();
+                    originalTask.status = updatedTaskStatus.status;
+                }
+
+                renderTasks();
+                updateTaskModalInstance.hide();
+                showAlert('Task updated successfully!');
+
+            } catch (error) {
+                showAlert(error.message || 'Error updating task', 'danger');
+            } finally {
+                btn.disabled = false;
+                spinner.classList.add('d-none');
+            }
+        }
+
+        // Quick Update Status
+        async function updateTaskStatus(taskId, newStatus) {
+            const task = tasks.find(t => (t._id || t.id) === taskId);
+            if (!task || task.status === newStatus) return;
+
+            // Optimistic UI update
+            const oldStatus = task.status;
+            task.status = newStatus;
+            renderTasks();
+
+            try {
+                const res = await fetchWithAuth(`${API_BASE}/tasks/${taskId}/status`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ status: newStatus })
+                });
+
+                if (!res.ok) {
+                    throw new Error('Failed to update status');
+                }
+            } catch (error) {
+                // Revert on error
+                task.status = oldStatus;
+                renderTasks();
+                showAlert('Failed to update task status.', 'danger');
+            }
+        }
+
+        // Delete Task
+        async function deleteTask(taskId) {
+            if (!confirm('Are you sure you want to delete this task?')) return;
+
+            try {
+                // Try DELETE endpoint first
+                let res = await fetchWithAuth(`${API_BASE}/tasks/${taskId}`, {
+                    method: 'DELETE'
+                });
+
+                // If DELETE doesn't exist (404), fallback to soft-delete via description update
+                if (res.status === 404) {
+                    res = await fetchWithAuth(`${API_BASE}/tasks/${taskId}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ description: '__DELETED__' })
+                    });
+                }
+
+                if (res.ok) {
+                    tasks = tasks.filter(t => (t._id || t.id) !== taskId);
+                    // Also update the local task object if it's still in the array for some reason
+                    const task = tasks.find(t => (t._id || t.id) === taskId);
+                    if (task) task.description = '__DELETED__';
+
+                    renderTasks();
+                    showAlert('Task deleted successfully!');
+                } else {
+                    const errorData = await res.json().catch(() => ({}));
+                    showAlert(errorData.message || 'Failed to delete task', 'danger');
+                    console.error('Delete task error:', res.status, errorData);
+                }
+            } catch (error) {
+                showAlert('Network error: ' + error.message, 'danger');
+                console.error('Delete task error:', error);
+            }
+        }
+
+        // Logout
+        async function handleLogout() {
+            try {
+                await fetchWithAuth(`${API_BASE}/auth/logout`, { method: 'POST' });
+            } catch (e) {
+                // Ignore error on logout
+            }
+            localStorage.removeItem('accessToken');
+            window.location.href = 'loginPage.html';
+        }
+    </script>
+</body>
+
+</html>
