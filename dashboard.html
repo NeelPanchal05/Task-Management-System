@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="dashboard.css">
     <link rel="stylesheet" href="GlareHover.css">
+    <script src="darkMode.js"></script>
 </head>
 
 <body>
@@ -18,12 +19,14 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark glass-navbar">
         <div class="container-fluid px-4">
-            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-check2-square me-2 text-primary"></i>Task Manager</a>
-            
+            <a class="navbar-brand fw-bold" href="#"><i class="bi bi-check2-square me-2 text-primary"></i>Task
+                Manager</a>
+
             <!-- Search Bar in Navbar -->
             <div class="d-none d-lg-flex ms-auto me-4 position-relative">
                 <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                <input type="text" id="searchInput" class="form-control search-glass ps-5" placeholder="Search tasks...">
+                <input type="text" id="searchInput" class="form-control search-glass ps-5"
+                    placeholder="Search tasks...">
             </div>
 
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -32,9 +35,14 @@
             <div class="collapse navbar-collapse justify-content-end flex-grow-0" id="navbarNav">
                 <div class="d-lg-none mt-3 mb-3 position-relative">
                     <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
-                    <input type="text" id="searchInputMobile" class="form-control search-glass ps-5" placeholder="Search tasks...">
+                    <input type="text" id="searchInputMobile" class="form-control search-glass ps-5"
+                        placeholder="Search tasks...">
                 </div>
                 <div class="d-flex align-items-center mt-3 mt-lg-0">
+                    <button id="themeToggle" class="btn btn-glass btn-sm rounded-pill px-3 me-2 fw-medium"
+                        onclick="darkModeToggle()" title="Toggle dark mode">
+                        <i id="themeToggleIcon" class="bi bi-moon-fill text-warning"></i>
+                    </button>
                     <div class="profile-info me-4 text-light d-flex align-items-center">
                         <img id="profileAvatar" src="https://ui-avatars.com/api/?name=User&background=random"
                             alt="Avatar" class="rounded-circle me-2 border border-2 border-info" width="35" height="35">
@@ -77,10 +85,11 @@
 
             <!-- Pending Column -->
             <div class="col-12 col-md-6">
-                <div class="kanban-column glass-panel rounded-4 p-3 h-100"
-                     id="col-pending-dropzone" ondrop="drop(event, 'pending')" ondragover="allowDrop(event)">
+                <div class="kanban-column glass-panel rounded-4 p-3 h-100" id="col-pending-dropzone"
+                    ondrop="drop(event, 'pending')" ondragover="allowDrop(event)">
                     <h5 class="fw-bold mb-3 text-white d-flex justify-content-between align-items-center">
-                        Pending <span class="badge bg-primary rounded-pill shadow-sm text-dark" id="count-pending">0</span>
+                        Pending <span class="badge bg-primary rounded-pill shadow-sm text-dark"
+                            id="count-pending">0</span>
                     </h5>
                     <div id="column-pending" class="task-container d-flex flex-column gap-3 min-vh-25">
                         <!-- Tasks go here -->
@@ -94,15 +103,17 @@
 
             <!-- Completed Column -->
             <div class="col-12 col-md-6">
-                <div class="kanban-column glass-panel rounded-4 p-3 h-100"
-                     id="col-completed-dropzone" ondrop="drop(event, 'completed')" ondragover="allowDrop(event)">
+                <div class="kanban-column glass-panel rounded-4 p-3 h-100" id="col-completed-dropzone"
+                    ondrop="drop(event, 'completed')" ondragover="allowDrop(event)">
                     <h5 class="fw-bold mb-3 text-white d-flex justify-content-between align-items-center">
-                        Completed <span class="badge bg-success rounded-pill shadow-sm" id="count-completed" style="background-color: #39ff14 !important; color: #000;">0</span>
+                        Completed <span class="badge bg-success rounded-pill shadow-sm" id="count-completed"
+                            style="background-color: #39ff14 !important; color: #000;">0</span>
                     </h5>
                     <div id="column-completed" class="task-container d-flex flex-column gap-3 min-vh-25">
                         <!-- Tasks go here -->
                         <div class="text-center text-light-50 py-4 d-none" id="empty-completed">
-                            <i class="bi bi-check-circle fs-1 d-block mb-2 text-success opacity-50" style="color: #39ff14 !important;"></i>
+                            <i class="bi bi-check-circle fs-1 d-block mb-2 text-success opacity-50"
+                                style="color: #39ff14 !important;"></i>
                             No tasks here
                         </div>
                     </div>
@@ -164,7 +175,8 @@
                         <input type="hidden" id="editTaskId">
                         <div class="mb-3">
                             <label class="form-label fw-medium">Title (Immutable)</label>
-                            <input type="text" class="form-control" style="background: rgba(0,0,0,0.5); color: #aaa;" id="editTaskTitle" disabled>
+                            <input type="text" class="form-control" style="background: rgba(0,0,0,0.5); color: #aaa;"
+                                id="editTaskTitle" disabled>
                         </div>
                         <div class="mb-3">
                             <label class="form-label fw-medium">Description</label>
@@ -224,15 +236,15 @@
             document.getElementById('logoutBtn').addEventListener('click', handleLogout);
             document.getElementById('createTaskForm').addEventListener('submit', handleCreateTask);
             document.getElementById('updateTaskForm').addEventListener('submit', handleUpdateTask);
-            
+
             const searchInput = document.getElementById('searchInput');
             const searchInputMobile = document.getElementById('searchInputMobile');
-            
+
             const handleSearch = (e) => {
                 searchQuery = e.target.value.toLowerCase();
                 renderTasks();
             };
-            
+
             if (searchInput) searchInput.addEventListener('input', handleSearch);
             if (searchInputMobile) searchInputMobile.addEventListener('input', handleSearch);
 
@@ -315,7 +327,7 @@
                 console.error('Error fetching tasks', error);
             }
         }
-        
+
         function updateProgress(total, completed) {
             const progressBar = document.getElementById('progressBar');
             const progressText = document.getElementById('progressText');
@@ -347,9 +359,9 @@
 
             tasks.forEach(task => {
                 if (task.status === 'deleted' || task.description === '__DELETED__') return; // Ignore deleted tasks
-                
+
                 // Search filter
-                if (searchQuery && !task.title.toLowerCase().includes(searchQuery) && 
+                if (searchQuery && !task.title.toLowerCase().includes(searchQuery) &&
                     !(task.description && task.description.toLowerCase().includes(searchQuery))) {
                     return;
                 }
@@ -357,7 +369,7 @@
                 let status = task.status || 'pending'; // fallback if undefined
                 if (status !== 'pending' && status !== 'completed') status = 'pending';
                 counts[status]++;
-                
+
                 totalActive++;
                 if (status === 'completed') totalCompleted++;
 
@@ -403,7 +415,7 @@
             // Update Counts
             document.getElementById('count-pending').textContent = counts['pending'];
             document.getElementById('count-completed').textContent = counts['completed'];
-            
+
             updateProgress(totalActive, totalCompleted);
 
             // Handle empty states
@@ -417,13 +429,13 @@
                 }
             });
         }
-        
+
         // Drag and Drop handlers
         function drag(ev, taskId) {
             ev.dataTransfer.setData("taskId", taskId);
             ev.target.classList.add('dragging');
         }
-        
+
         function dragEnd(ev) {
             ev.target.classList.remove('dragging');
             document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over'));
@@ -432,7 +444,7 @@
         function allowDrop(ev) {
             ev.preventDefault();
             const dropzone = ev.target.closest('.kanban-column');
-            if(dropzone) {
+            if (dropzone) {
                 dropzone.classList.add('drag-over');
             }
         }
@@ -440,9 +452,9 @@
         async function drop(ev, newStatus) {
             ev.preventDefault();
             document.querySelectorAll('.kanban-column').forEach(col => col.classList.remove('drag-over'));
-            
+
             const taskId = ev.dataTransfer.getData("taskId");
-            if(taskId) {
+            if (taskId) {
                 await updateTaskStatus(taskId, newStatus);
             }
         }
