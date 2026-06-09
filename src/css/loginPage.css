@@ -11,12 +11,11 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url("../assets/images/background-image.jpg");
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
   z-index: -1;
-  filter: brightness(0.7) blur(3px);
   transform: scale(1.05); /* Prevent blur edges */
 }
 
